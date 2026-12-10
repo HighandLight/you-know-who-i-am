@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "u know who i am — 지원서 자동 채우기",
+  "version": "1.0",
+  "description": "저장해 둔 정보로 지원서 입력칸을 채웁니다.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": { "default_popup": "popup.html", "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" } }
+}

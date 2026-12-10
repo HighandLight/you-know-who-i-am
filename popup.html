@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+  :root {
+    color-scheme: light dark;
+    --line: light-dark(#d5d9d6, #3a3f3b);
+    --muted: light-dark(#5f6661, #a3aaa5);
+    --soft: light-dark(#f3f5f3, #262b27);
+    --accent: light-dark(#2e7d32, #43a047);
+    --err: light-dark(#b3261e, #ff8a80);
+  }
+  body { width: 460px; margin: 0; font: 13px/1.45 system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  header { position: sticky; top: 0; z-index: 1; background: Canvas; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  #fill { width: 100%; padding: 9px; background: #2e7d32; color: #fff; border: 0; border-radius: 6px; font-weight: 600; }
+  #fill:hover { filter: brightness(1.1); }
+  #fill:disabled { opacity: .6; cursor: progress; }
+  #msg, #undo { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: var(--soft); }
+  #msg { white-space: pre-line; }
+  #msg:empty { display: none; }
+  #msg::first-line { font-weight: 600; }
+  #msg.err { color: var(--err); }
+  #undo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #undo[hidden] { display: none; }
+  #undo button { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 0 2px; }
+
+  main { padding: 6px 12px 12px; }
+  details { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  summary { cursor: pointer; padding: 4px 0; }
+  details p { margin: 0 0 6px; }
+  details b { color: CanvasText; }
+
+  .row { display: grid; grid-template-columns: 128px 1fr 26px 26px; gap: 4px; align-items: start; padding: 2px 0; }
+  .label { text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label:hover, .label[aria-expanded=true] { background: var(--soft); }
+  .label.empty, .more { color: var(--muted); }
+  .more { font-size: 11px; margin-left: 4px; }
+  textarea, .keys { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; width: 100%; }
+  textarea { field-sizing: content; min-height: 31px; max-height: 120px; resize: none; }
+  .edit { grid-column: 1 / -1; display: flex; gap: 4px; margin-bottom: 4px; }
+  .keys { font-size: 12px; }
+  select { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; max-width: 120px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px 6px; margin: 8px 0 4px; }
+  .card h3 { display: flex; align-items: center; margin: 0 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .card h3 .icon { width: 26px; margin-left: auto; }
+  .card h3 input { font: inherit; color: inherit; border: 1px solid transparent; border-radius: 4px; background: none; padding: 1px 3px; margin-left: -4px; field-sizing: content; min-width: 2em; }
+  .card h3 input:hover, .card h3 input:focus { border-color: var(--line); background: Field; color: FieldText; }
+  .card h3 .num { margin-left: 3px; }
+  .card .row { grid-template-columns: 116px 1fr 26px 26px; }
+  .icon { height: 31px; border: 0; background: none; border-radius: 6px; color: var(--muted); font-size: 15px; padding: 0; }
+  .icon:hover { background: var(--soft); color: CanvasText; }
+  .icon.del:hover { color: var(--err); }
+  .adds { display: flex; gap: 6px; margin-top: 8px; }
+  .adds > * { flex: 1; max-width: none; text-align: center; cursor: pointer; }
+  #add, #addBundle, .more-entry { width: 100%; padding: 8px; background: none; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); }
+  .more-entry { margin: 0 0 8px; padding: 6px; }
+  #add:hover, #addBundle:hover, .more-entry:hover { background: var(--soft); color: CanvasText; }
+</style></head>
+<body>
+  <header>
+    <button id="fill">이 페이지 채우기</button>
+    <div id="msg" role="status"></div>
+    <div id="undo" hidden><span></span><button>되돌리기</button></div>
+  </header>
+  <main>
+    <details>
+      <summary>사용법</summary>
+      <p>오른쪽 칸에 넣을 값을 적으면 바로 저장됩니다. 왼쪽 <b>항목 이름</b>을 누르면 키워드를 고칠 수 있습니다. 키워드는 입력칸 이름에 들어 있는 말이고, 쉼표로 여러 개를 적습니다.</p>
+      <p>학교·회사 하나에 딸린 항목은 <b>묶음</b>으로 모여 있습니다. 회사가 여러 곳이면 <b>+ 경력 하나 더</b> 를 누르세요. 같은 항목의 빈 묶음이 생기고, 위에서부터 첫 번째, 두 번째 회사 칸에 들어갑니다. 줄을 다른 묶음으로 옮기려면 항목 이름을 눌러 묶음을 고르세요.</p>
+      <p>고등학교·대학원 정보도 넣으려면 맨 아래 <b>+ 묶음 추가</b>에서 고르세요. 지원서에 묶음과 같은 이름의 구역이 있으면(예: <b>대학교</b>) 그 구역에만 들어갑니다. 묶음 이름은 눌러서 바꿀 수 있습니다.</p>
+      <p>한 묶음 안에서 같은 칸이 두 개 필요하면(복수전공 등) 그 줄의 <b>+</b> 를 누르세요.</p>
+      <p>고등학교·대학교·대학원처럼 같은 이름의 칸이 여러 구역에 있으면 <b>대학교&gt;학교명</b> 처럼 구역 이름을 앞에 붙이세요. 그 구역 안의 칸에만 들어갑니다.</p>
+      <p>고르는 칸(드롭다운·선택 버튼)은 키워드를 칸 이름과 똑같이 쓰고(예: 졸업구분), 값은 선택지 글자 그대로 쓰세요(예: 졸업). 날짜는 19900101, 201803 처럼 숫자로 쓰면 됩니다.</p>
+    </details>
+    <div id="rows"></div>
+    <div class="adds">
+      <button id="add">+ 항목 추가</button>
+      <select id="addBundle" aria-label="묶음 추가"><option value="">+ 묶음 추가 (학교·회사)</option></select>
+    </div>
+  </main>
+  <script src="popup.js"></script>
+</body></html>
