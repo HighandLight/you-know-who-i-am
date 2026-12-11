@@ -19,7 +19,7 @@
 
 ### Chrome 웹 스토어에서 설치 (권장)
 
-1. [Chrome 웹 스토어 페이지](https://chromewebstore.google.com/detail/bpdbckomecccjadflojbjdbipmnadjlf)를 엽니다.
+1. [Chrome 웹 스토어 페이지](https://chromewebstore.google.com/detail/u-know-who-i-am-%E2%80%94-%EC%A7%80%EC%9B%90%EC%84%9C-%EC%9E%90%EB%8F%99/bpdbckomecccjadflojbjdbipmnadjlf)를 엽니다.
 2. "Chrome에 추가"를 누릅니다.
 
 업데이트는 자동으로 받습니다.
